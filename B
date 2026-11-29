@@ -1,0 +1,179 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+
+    private BankAccount account;
+
+    private JPanel panel;
+
+    private JTextField startingBalanceField;
+    private JTextField transactionField;
+
+    private JLabel balanceLabel;
+
+    private JButton setBalanceButton;
+    private JButton showBalanceButton;
+    private JButton depositButton;
+    private JButton withdrawButton;
+    private JButton exitButton;
+
+    public BankBalanceGUI() {
+
+        account = new BankAccount();
+
+        // Create window
+        setTitle("Bank Balance Application");
+        setSize(400, 350);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        // Create JPanel
+        panel = new JPanel();
+        panel.setLayout(new GridLayout(6, 2, 10, 10));
+
+        // Create components
+        startingBalanceField = new JTextField();
+        transactionField = new JTextField();
+
+        balanceLabel = new JLabel("Current Balance: $0.00");
+
+        setBalanceButton = new JButton("Set Starting Balance");
+        showBalanceButton = new JButton("Show Balance");
+        depositButton = new JButton("Deposit");
+        withdrawButton = new JButton("Withdraw");
+        exitButton = new JButton("Exit");
+
+        // Add ActionListeners
+        setBalanceButton.addActionListener(this);
+        showBalanceButton.addActionListener(this);
+        depositButton.addActionListener(this);
+        withdrawButton.addActionListener(this);
+        exitButton.addActionListener(this);
+
+        // Add components to JPanel
+        panel.add(new JLabel("Starting Balance:"));
+        panel.add(startingBalanceField);
+
+        panel.add(setBalanceButton);
+        panel.add(showBalanceButton);
+
+        panel.add(new JLabel("Transaction Amount:"));
+        panel.add(transactionField);
+
+        panel.add(depositButton);
+        panel.add(withdrawButton);
+
+        panel.add(balanceLabel);
+        panel.add(new JLabel(""));
+
+        panel.add(exitButton);
+
+        // Add panel to window
+        add(panel);
+
+        setVisible(true);
+    }
+
+    // Handle button clicks
+    @Override
+    public void actionPerformed(ActionEvent e) {
+
+        try {
+
+            if (e.getSource() == setBalanceButton) {
+
+                double amount = Double.parseDouble(
+                    startingBalanceField.getText()
+                );
+
+                if (amount < 0) {
+                    JOptionPane.showMessageDialog(
+                        this, "Starting balance cannot be negative."
+                    );
+                } else {
+                    account.setBalance(amount);
+                    updateBalance();
+                }
+            }
+
+            else if (e.getSource() == showBalanceButton) {
+
+                updateBalance();
+            }
+
+            else if (e.getSource() == depositButton) {
+
+                double amount = Double.parseDouble(
+                    transactionField.getText()
+                );
+
+                if (amount <= 0) {
+                    JOptionPane.showMessageDialog(
+                        this, "Enter a deposit greater than zero."
+                    );
+                } else {
+                    account.deposit(amount);
+                    updateBalance();
+                    transactionField.setText("");
+                }
+            }
+
+            else if (e.getSource() == withdrawButton) {
+
+                double amount = Double.parseDouble(
+                    transactionField.getText()
+                );
+
+                if (account.withdrawal(amount)) {
+                    updateBalance();
+                    transactionField.setText("");
+                } else {
+                    JOptionPane.showMessageDialog(
+                        this,
+                        "Invalid withdrawal or insufficient funds."
+                    );
+                }
+            }
+
+            else if (e.getSource() == exitButton) {
+
+                double remainingBalance = account.getBalance();
+
+                JOptionPane.showMessageDialog(
+                    this,
+                    String.format(
+                        "Remaining Account Balance: $%.2f",
+                        remainingBalance
+                    )
+                );
+
+                dispose();
+            }
+
+        } catch (NumberFormatException ex) {
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Please enter a valid numerical amount."
+            );
+        }
+    }
+
+    // Update balance displayed in JPanel
+    private void updateBalance() {
+
+        balanceLabel.setText(
+            String.format("Current Balance: $%.2f",
+                          account.getBalance())
+        );
+    }
+
+    // Main method
+    public static void main(String[] args) {
+
+        SwingUtilities.invokeLater(() -> {
+            new BankBalanceGUI();
+        });
+    }
+}
